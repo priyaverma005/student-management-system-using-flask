@@ -1,0 +1,40 @@
+[
+  {
+    "id": "57e4141b-ce3f-4af8-a667-ebed171e2af2",
+    "name": "d",
+    "rollNo": "5548552",
+    "class": "10",
+    "subjects": {
+      "Mathematics": 45,
+      "Science": 95,
+      "English": 45,
+      "Hindi": 86,
+      "Social Science": 52,
+      "Computer Science": 95
+    },
+    "createdAt": "2026-04-14T15:33:32.187876",
+    "total": 418,
+    "percentage": 69.67,
+    "grade": "C",
+    "status": "Pass"
+  },
+  {
+    "id": "54d5b734-b0c4-4540-803f-c5d90d719a1c",
+    "name": "priya",
+    "rollNo": "56454555",
+    "class": "12",
+    "subjects": {
+      "Mathematics": 69,
+      "Science": 98,
+      "English": 96,
+      "Hindi": 91,
+      "Social Science": 93,
+      "Computer Science": 97
+    },
+    "createdAt": "2026-04-17T08:42:55.083277",
+    "total": 544,
+    "percentage": 90.67,
+    "grade": "A+",
+    "status": "Pass"
+  }
+]

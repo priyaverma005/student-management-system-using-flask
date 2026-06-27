@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRMS – Student Result Management System</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f0f4f8;
+  color: #1a202c;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 230px;
+  background: #1e293b;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  z-index: 100;
+}
+
+.brand {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.brand-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.nav {
+  padding: 16px 12px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #94a3b8;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.18s;
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #e2e8f0; }
+.nav-item.active { background: #3b82f6; color: #fff; }
+.nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+
+.sidebar-foot {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+/* ── MAIN ── */
+.main {
+  margin-left: 230px;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.page-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.search-wrap {
+  position: relative;
+}
+
+.search-input {
+  background: #f1f5f9;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 9px 14px 9px 36px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  width: 240px;
+  color: #1a202c;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input:focus { border-color: #3b82f6; background: #fff; }
+.search-input::placeholder { color: #94a3b8; }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem; }
+
+.btn-primary {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.18s, transform 0.15s;
+}
+
+.btn-primary:hover { background: #2563eb; transform: translateY(-1px); }
+
+/* ── CONTENT ── */
+.content { padding: 28px 32px; }
+
+/* ── STAT CARDS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: box-shadow 0.2s;
+}
+
+.stat-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+
+.stat-icon-box {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.ic-blue   { background: #eff6ff; }
+.ic-green  { background: #f0fdf4; }
+.ic-red    { background: #fef2f2; }
+.ic-yellow { background: #fffbeb; }
+
+.stat-info {}
+.stat-label { font-size: 0.78rem; color: #64748b; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; }
+.stat-value { font-size: 1.8rem; font-weight: 800; color: #0f172a; line-height: 1.2; margin-top: 2px; }
+
+/* ── TABLE SECTION ── */
+.table-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+
+.table-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.table-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.total-badge {
+  background: #eff6ff;
+  color: #3b82f6;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-left: 10px;
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+  font-weight: 600;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.12s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f8fafc; }
+
+td {
+  padding: 13px 16px;
+  font-size: 0.875rem;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.roll-badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+}
+
+.student-name { font-weight: 600; color: #0f172a; }
+
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 28px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.g-ap { background: #dcfce7; color: #166534; }
+.g-a  { background: #dbeafe; color: #1e40af; }
+.g-b  { background: #ede9fe; color: #5b21b6; }
+.g-c  { background: #fef9c3; color: #713f12; }
+.g-d  { background: #ffedd5; color: #9a3412; }
+.g-f  { background: #fee2e2; color: #991b1b; }
+
+.status-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.pass { background: #dcfce7; color: #166534; }
+.fail { background: #fee2e2; color: #991b1b; }
+
+.pct-wrap { display: flex; align-items: center; gap: 10px; }
+.pct-bar  { width: 70px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+.pct-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+
+.act-btn {
+  background: none;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  margin-right: 4px;
+}
+
+.act-btn:hover           { border-color: #3b82f6; color: #3b82f6; background: #eff6ff; }
+.act-btn.del:hover       { border-color: #ef4444; color: #ef4444; background: #fef2f2; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center;
+  padding: 64px 24px;
+  color: #94a3b8;
+}
+.empty-icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-msg  { font-size: 0.9rem; }
+
+/* ── MODAL ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(3px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.overlay.show { display: flex; }
+
+.modal {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+  width: 560px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 32px;
+  animation: popUp 0.22s ease;
+}
+
+@keyframes popUp {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.modal-title-text {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.modal-close {
+  background: #f1f5f9;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.modal-close:hover { background: #e2e8f0; }
+
+.form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+.field input {
+  width: 100%;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.18s, background 0.18s;
+}
+.field input:focus { border-color: #3b82f6; background: #fff; }
+
+.subjects-heading {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.subjects-heading::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+
+.subj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.subj-field label {
+  display: block;
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+.subj-input-wrap { position: relative; }
+.subj-input {
+  width: 100%;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 9px 46px 9px 12px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.18s;
+}
+.subj-input:focus { border-color: #3b82f6; background: #fff; }
+.subj-max { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.72rem; color: #94a3b8; font-weight: 600; }
+
+.err-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: #dc2626;
+  margin-bottom: 16px;
+  display: none;
+}
+
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+.btn-cancel {
+  background: #f1f5f9;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.btn-cancel:hover { background: #e2e8f0; }
+
+.btn-save {
+  background: #3b82f6;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 26px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.18s, transform 0.15s;
+}
+.btn-save:hover { background: #2563eb; transform: translateY(-1px); }
+
+/* ── DETAIL MODAL ── */
+.result-header {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: rgba(59,130,246,0.25);
+  border: 2px solid rgba(59,130,246,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #93c5fd;
+  flex-shrink: 0;
+}
+
+.result-name { font-size: 1.2rem; font-weight: 800; color: #fff; }
+.result-meta { font-size: 0.82rem; color: #94a3b8; margin-top: 3px; }
+
+.result-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+
+.result-stat {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+.rs-label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+.rs-value { font-size: 1.5rem; font-weight: 800; color: #0f172a; line-height: 1.2; }
+
+.subj-scores { }
+.score-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 10px;
+  font-size: 0.875rem;
+}
+.score-row:last-child { border-bottom: none; }
+.score-name { width: 140px; color: #475569; font-weight: 500; }
+.score-bar-outer { flex: 1; height: 7px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+.score-bar-inner { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+.score-marks { font-weight: 700; color: #0f172a; min-width: 36px; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-name">SRMS</div>
+    <div class="brand-sub">Result Management</div>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="switchTab('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="switchTab('students')">
+      <span class="nav-icon">🎓</span> Students
+    </button>
+    <button class="nav-item" onclick="switchTab('results')">
+      <span class="nav-icon">📋</span> Results
+    </button>
+  </nav>
+  <div class="sidebar-foot">SRMS v2.0 &nbsp;·&nbsp; 2025</div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="Search student, roll no..." oninput="filterStudents(this.value)" id="searchBox">
+      </div>
+      <button class="btn-primary" onclick="openAddModal()">+ Add Student</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon-box ic-blue">🎓</div>
+        <div class="stat-info">
+          <div class="stat-label">Total Students</div>
+          <div class="stat-value" id="sTotal">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-box ic-green">✅</div>
+        <div class="stat-info">
+          <div class="stat-label">Passed</div>
+          <div class="stat-value" id="sPassed">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-box ic-red">❌</div>
+        <div class="stat-info">
+          <div class="stat-label">Failed</div>
+          <div class="stat-value" id="sFailed">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-box ic-yellow">📈</div>
+        <div class="stat-info">
+          <div class="stat-label">Avg Percentage</div>
+          <div class="stat-value" id="sAvg">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <div class="table-header">
+        <div style="display:flex;align-items:center">
+          <span class="table-title">Student Records</span>
+          <span class="total-badge" id="countBadge">0 students</span>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Roll No</th>
+            <th>Student Name</th>
+            <th>Class</th>
+            <th>Total Marks</th>
+            <th>Percentage</th>
+            <th>Grade</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="overlay" id="formOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title-text" id="formTitle">Add New Student</div>
+      <button class="modal-close" onclick="closeFormModal()">✕</button>
+    </div>
+    <div class="err-box" id="errBox"></div>
+    <div class="form-row2">
+      <div class="field"><label>Student Name</label><input type="text" id="fName" placeholder="Full name"></div>
+      <div class="field"><label>Roll Number</label><input type="text" id="fRoll" placeholder="e.g. 2025001"></div>
+    </div>
+    <div class="field"><label>Class / Section</label><input type="text" id="fClass" placeholder="e.g. 10-A"></div>
+    <div class="subjects-heading">Subject Marks (out of 100)</div>
+    <div class="subj-grid">
+      <div class="subj-field"><label>Mathematics</label><div class="subj-input-wrap"><input type="number" class="subj-input" id="sMath" min="0" max="100" placeholder="0"><span class="subj-max">/100</span></div></div>
+      <div class="subj-field"><label>Science</label><div class="subj-input-wrap"><input type="number" class="subj-input" id="sSci" min="0" max="100" placeholder="0"><span class="subj-max">/100</span></div></div>
+      <div class="subj-field"><label>English</label><div class="subj-input-wrap"><input type="number" class="subj-input" id="sEng" min="0" max="100" placeholder="0"><span class="subj-max">/100</span></div></div>
+      <div class="subj-field"><label>Hindi</label><div class="subj-input-wrap"><input type="number" class="subj-input" id="sHindi" min="0" max="100" placeholder="0"><span class="subj-max">/100</span></div></div>
+      <div class="subj-field"><label>Social Science</label><div class="subj-input-wrap"><input type="number" class="subj-input" id="sSS" min="0" max="100" placeholder="0"><span class="subj-max">/100</span></div></div>
+      <div class="subj-field"><label>Computer Science</label><div class="subj-input-wrap"><input type="number" class="subj-input" id="sCS" min="0" max="100" placeholder="0"><span class="subj-max">/100</span></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeFormModal()">Cancel</button>
+      <button class="btn-save" onclick="saveStudent()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title-text">Result Card</div>
+      <button class="modal-close" onclick="document.getElementById('detailOverlay').classList.remove('show')">✕</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:5000/api';
+let students = [], editingId = null;
+
+function gradeClass(g) {
+  return {'A+':'g-ap','A':'g-a','B':'g-b','C':'g-c','D':'g-d','F':'g-f'}[g] || 'g-f';
+}
+
+async function load() {
+  try {
+    const [sr, st] = await Promise.all([
+      fetch(`${API}/students`).then(r=>r.json()),
+      fetch(`${API}/stats`).then(r=>r.json())
+    ]);
+    students = sr;
+    renderTable(students);
+    document.getElementById('sTotal').textContent  = st.total;
+    document.getElementById('sPassed').textContent = st.passed;
+    document.getElementById('sFailed').textContent = st.failed;
+    document.getElementById('sAvg').textContent    = st.avgPercentage + '%';
+  } catch(e) {
+    renderTable([]);
+  }
+}
+
+function renderTable(data) {
+  const tbody = document.getElementById('tBody');
+  document.getElementById('countBadge').textContent = data.length + ' student' + (data.length!==1?'s':'');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-msg">No student records found. Click "+ Add Student" to begin.</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(s => {
+    const sub = s.subjects || {};
+    const total = s.total || 0;
+    const maxTotal = Object.keys(sub).length * 100;
+    const pct = s.percentage || 0;
+    const gc = gradeClass(s.grade);
+    return `<tr>
+      <td><span class="roll-badge">${s.rollNo}</span></td>
+      <td><span class="student-name">${s.name}</span></td>
+      <td>${s.class}</td>
+      <td>${total} / ${maxTotal}</td>
+      <td>
+        <div class="pct-wrap">
+          <div class="pct-bar"><div class="pct-fill" style="width:${pct}%"></div></div>
+          <span style="font-weight:600;font-size:0.82rem">${pct}%</span>
+        </div>
+      </td>
+      <td><span class="grade-pill ${gc}">${s.grade || '—'}</span></td>
+      <td><span class="status-pill ${s.status==='Pass'?'pass':'fail'}">${s.status || '—'}</span></td>
+      <td>
+        <button class="act-btn" onclick="viewDetail('${s.id}')">View</button>
+        <button class="act-btn" onclick="editStudent('${s.id}')">Edit</button>
+        <button class="act-btn del" onclick="deleteStudent('${s.id}')">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterStudents(q) {
+  const f = students.filter(s =>
+    s.name.toLowerCase().includes(q.toLowerCase()) ||
+    s.rollNo.toLowerCase().includes(q.toLowerCase()) ||
+    (s.class||'').toLowerCase().includes(q.toLowerCase())
+  );
+  renderTable(f);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach((el,i) => el.classList.toggle('active', ['dashboard','students','results'][i] === tab));
+  document.getElementById('pageTitle').textContent = {dashboard:'Dashboard',students:'Students',results:'Results'}[tab];
+}
+
+function openAddModal() {
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'Add New Student';
+  ['fName','fRoll','fClass','sMath','sSci','sEng','sHindi','sSS','sCS'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('formOverlay').classList.add('show');
+}
+
+function closeFormModal() {
+  document.getElementById('formOverlay').classList.remove('show');
+  editingId = null;
+}
+
+function editStudent(id) {
+  const s = students.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('formTitle').textContent = 'Edit Student';
+  document.getElementById('fName').value  = s.name;
+  document.getElementById('fRoll').value  = s.rollNo;
+  document.getElementById('fClass').value = s.class;
+  const sub = s.subjects || {};
+  document.getElementById('sMath').value  = sub['Mathematics'] || '';
+  document.getElementById('sSci').value   = sub['Science'] || '';
+  document.getElementById('sEng').value   = sub['English'] || '';
+  document.getElementById('sHindi').value = sub['Hindi'] || '';
+  document.getElementById('sSS').value    = sub['Social Science'] || '';
+  document.getElementById('sCS').value    = sub['Computer Science'] || '';
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('formOverlay').classList.add('show');
+}
+
+async function saveStudent() {
+  const name  = document.getElementById('fName').value.trim();
+  const rollNo= document.getElementById('fRoll').value.trim();
+  const cls   = document.getElementById('fClass').value.trim();
+  const errEl = document.getElementById('errBox');
+
+  if (!name || !rollNo || !cls) {
+    errEl.textContent = 'Please fill Name, Roll Number, and Class.';
+    errEl.style.display = 'block'; return;
+  }
+
+  const subjMap = [['sMath','Mathematics'],['sSci','Science'],['sEng','English'],['sHindi','Hindi'],['sSS','Social Science'],['sCS','Computer Science']];
+  const subjects = {};
+  for (const [fid, label] of subjMap) {
+    const v = document.getElementById(fid).value;
+    if (v !== '') {
+      const n = parseInt(v);
+      if (isNaN(n) || n < 0 || n > 100) {
+        errEl.textContent = label + ' marks must be between 0 and 100.';
+        errEl.style.display = 'block'; return;
+      }
+      subjects[label] = n;
+    }
+  }
+
+  if (!Object.keys(subjects).length) {
+    errEl.textContent = 'Please enter marks for at least one subject.';
+    errEl.style.display = 'block'; return;
+  }
+
+  try {
+    const url    = editingId ? `${API}/students/${editingId}` : `${API}/students`;
+    const method = editingId ? 'PUT' : 'POST';
+    const res    = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify({name, rollNo, class: cls, subjects}) });
+    const data   = await res.json();
+    if (!res.ok) { errEl.textContent = data.error || 'Something went wrong.'; errEl.style.display = 'block'; return; }
+    closeFormModal();
+    load();
+  } catch {
+    errEl.textContent = 'Cannot connect to server. Make sure Flask (python app.py) is running.';
+    errEl.style.display = 'block';
+  }
+}
+
+async function deleteStudent(id) {
+  if (!confirm('Delete this student record permanently?')) return;
+  await fetch(`${API}/students/${id}`, {method:'DELETE'});
+  load();
+}
+
+function viewDetail(id) {
+  const s = students.find(x => x.id === id);
+  if (!s) return;
+  const initials = s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const sub = s.subjects || {};
+  const subjRows = Object.entries(sub).map(([name, marks]) => `
+    <div class="score-row">
+      <span class="score-name">${name}</span>
+      <div class="score-bar-outer"><div class="score-bar-inner" style="width:${marks}%"></div></div>
+      <span class="score-marks">${marks}/100</span>
+    </div>`).join('');
+
+  const gc = gradeClass(s.grade);
+  document.getElementById('detailBody').innerHTML = `
+    <div class="result-header">
+      <div class="avatar">${initials}</div>
+      <div>
+        <div class="result-name">${s.name}</div>
+        <div class="result-meta">Roll No: ${s.rollNo} &nbsp;·&nbsp; Class: ${s.class}</div>
+      </div>
+    </div>
+    <div class="result-stats-row">
+      <div class="result-stat">
+        <div class="rs-label">Total Marks</div>
+        <div class="rs-value">${s.total} / ${Object.keys(sub).length*100}</div>
+      </div>
+      <div class="result-stat">
+        <div class="rs-label">Percentage</div>
+        <div class="rs-value" style="color:#3b82f6">${s.percentage}%</div>
+      </div>
+      <div class="result-stat">
+        <div class="rs-label">Result</div>
+        <div class="rs-value"><span class="grade-pill ${gc}" style="width:auto;padding:4px 14px">${s.grade}</span> &nbsp; <span class="status-pill ${s.status==='Pass'?'pass':'fail'}">${s.status}</span></div>
+      </div>
+    </div>
+    <div style="font-size:0.78rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px">Subject-wise Marks</div>
+    <div class="subj-scores">${subjRows}</div>
+  `;
+  document.getElementById('detailOverlay').classList.add('show');
+}
+
+load();
+</script>
+</body>
+</html>
